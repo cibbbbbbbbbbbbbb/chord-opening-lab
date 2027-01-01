@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>開頭四和弦實驗室｜胡安格</title>
+<style>body{font-family:system-ui,sans-serif;background:#10233f;color:#fff;margin:0;padding:24px}main{max-width:720px;margin:auto}select,button{font-size:18px;padding:10px 14px;border-radius:10px;border:0;margin:4px}.card{background:#fff;color:#10233f;border-radius:16px;padding:20px;margin:16px 0}.chords{font-size:40px;font-weight:800;letter-spacing:1px}.small{opacity:.75}</style></head>
+<body><main><h1>新年第一首歌，開頭 4 顆怎麼下？</h1>
+<label>調性 <select id="key"></select></label>
+<label>開場 <select id="style"></select></label>
+<label>指型調 <select id="shape"></select></label>
+<label>變調夾 <select id="capo"></select></label>
+<div class="card" id="shot"><div class="chords" id="chords"></div><p id="detail"></p><p id="tip"></p><p id="capoText"></p><p class="small">胡安格 HUNAG｜做音樂的人，做城市的人</p></div>
+<button id="play">▶ 播放 4 顆</button><button id="copy">複製進行</button><span id="msg"></span>
+<script type="module">
+import {opening,capoPlan,KEYS,STYLES_LIST} from "./src/opening.js";
+const $=id=>document.getElementById(id);
+for(const k of KEYS){$("key").add(new Option(k,k));$("shape").add(new Option(k,k));}
+for(const s of STYLES_LIST)$("style").add(new Option(s.label,s.id));
+for(let i=0;i<=7;i++)$("capo").add(new Option(i+" 格",i));
+let cur;
+function render(){cur=opening($("key").value,$("style").value);
+ $("chords").textContent=cur.chords.map(c=>c.name).join(" → ");
+ $("detail").textContent=cur.chords.map(c=>`${c.roman}：${c.notes.join("-")}`).join("　");
+ $("tip").textContent=cur.tip;
+ $("capoText").textContent=capoPlan($("shape").value,Number($("capo").value)).text;}
+for(const id of ["key","style","shape","capo"])$(id).onchange=render;render();
+const SEMI={C:0,Db:1,D:2,Eb:3,E:4,F:5,"F#":6,G:7,Ab:8,A:9,Bb:10,B:11};
+$("play").onclick=()=>{const ctx=new AudioContext();
+ cur.chords.forEach((c,i)=>c.notes.forEach(n=>{const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=261.63*Math.pow(2,SEMI[n]/12);o.connect(g);g.connect(ctx.destination);
+  const t=ctx.currentTime+i*0.9;g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.85);
+  o.start(t);o.stop(t+0.9);}));};
+$("copy").onclick=async()=>{await navigator.clipboard.writeText(cur.copyText);$("msg").textContent="已複製";};
+</script></main></body></html>

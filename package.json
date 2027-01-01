@@ -1,0 +1,8 @@
+{
+  "name": "chord-opening-lab",
+  "version": "1.0.0",
+  "description": "Opening four-chord generator with capo helper / 開頭四和弦產生器與變調夾換算",
+  "type": "module",
+  "scripts": {"test": "node --test", "demo": "node examples/demo.mjs"},
+  "license": "MIT"
+}
